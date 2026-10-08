@@ -2,6 +2,65 @@
 
 Skirmish is a top-down multiplayer arena shooter for the browser. Its gameplay is modeled on gats.io. The name, art and code are original.
 
+![Team deathmatch on Warehouse](docs/media/demo.webp)
+
+[Watch the 40-second gameplay video](docs/media/demo.mp4): a team deathmatch on Warehouse with bots, captured from the real game.
+
+| Menu | Free-for-all | Team deathmatch |
+| --- | --- | --- |
+| ![Menu](docs/media/menu.webp) | ![Free-for-all](docs/media/ffa.webp) | ![Team deathmatch](docs/media/tdm.webp) |
+| **Domination** | **Last Squad** | |
+| ![Domination](docs/media/dom.webp) | ![Last Squad](docs/media/br.webp) | |
+
+## State of the project
+
+This section records where the project stood when work paused on 2026-10-08.
+
+**Live.** https://skirmish-game.fly.dev runs master as Fly release 31.
+
+**Built:**
+
+- Six modes:
+  - free-for-all, team deathmatch and domination
+  - Last Squad, a battle royale for squads
+  - Zombies, cooperative squads on a private invite link
+  - Extraction
+- A PixiJS (WebGL2) world renderer under the Canvas2D HUD, with quality tiers that step down automatically.
+- Art baked by scripts in Blender (`npm run art`): map light layers, a kit of map pieces, a rigged soldier with a full animation set, guns, zombies and effects.
+- Four maps built from that kit (Warehouse, Railyard, Yard, Vault), and an in-browser map editor.
+- Game feel: per-gun camera kick and hitstop, flinch, knockback, stagger, suppression and cover that wears down; bodies and dropped guns that stay; material-aware impacts; layered, sampled gunshots with indoor and outdoor tails.
+- A balance doctrine for the guns, enforced by tests and `scripts/gun-audit.ts`, and bots that fill every room.
+
+**Known issues:**
+
+- **Team colour bake bug.** The team-colour layer tints more of each soldier than intended. In `art/blender/bake_sprites.py` (`render_pass`) and `art/blender/sprites/common.py` (`freeze`), the loops set object flags while iterating `all_objects`, and Blender then stops the loop after one or two objects. Iterate over `list(...)` and rebake the sprites.
+- **Blender failures don't stop the build.** Blender exits 0 when a bake script raises, so `npm run art` caches a failed bake. Pass `--python-exit-code 1` in `scripts/art/build.ts`.
+- **Golden replay hash on macOS.** Only the Linux hash is pinned below. On macOS the current tree gives `72fcd9b1be277784da947ff70ccac24952c49ea3c2518554bb57283988ffd75f`.
+- **Performance.**
+  - On an Apple M1 at 2560x1440 with 2x DPR, the high tier drops frames and Auto settles on low or medium.
+  - GPU memory exceeds the 300 MB budget on high, and the atlases are WebP rather than KTX2.
+  - Server tick cost rose about 27% in the feel stage, mostly bot thinking.
+- **Gameplay and visuals.**
+  - Footsteps only come from players already in view.
+  - The light-blue spawn-protection ring reads like a blue-team marker.
+  - The soldier's death poses look stiff.
+  - Armour tiers aren't visible on the soldier.
+  - Downed players draw under crate tops.
+  - A shotgun's shell isn't thrown on the pump.
+
+**Explored but not built:**
+
+- A soldier rebuilt from the concept sheets in `docs/art/gold/soldier/`, best made with an image-to-3D generator.
+- A loadout menu modelled on `docs/art/gold/loadout.webp`.
+- A scripted sound pipeline with variations and wall occlusion.
+- A sidearm second gun.
+
+**Plans and records:**
+
+- `docs/art/README.md`: art direction.
+- `docs/art/IMPLEMENTATION.md`: the map and renderer stage.
+- `docs/feel/IMPLEMENTATION.md`, `docs/feel/README.md` and `docs/feel/sound.md`: the feel stage.
+
 ## Run
 
 ```bash
